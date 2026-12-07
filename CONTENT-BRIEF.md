@@ -94,3 +94,31 @@ read. That's fixed in the redesign. A third would be good but isn't blocking.
 real photo of you beats the generated `ui-avatars.com` initials currently
 standing in for your testimonial authors. Your call — a dossier works fine
 without one.
+
+---
+
+## 5. The journey map — `src/data/journey.ts`
+
+The map and its scrubber read entirely from that one file.
+
+**The gap worth closing first.** The last engagement recorded is SIDES,
+ending Dec 2024. The slider opens on *now*, so the default view a visitor
+sees is your base dot in Makassar and no arc at all. Two years of the
+timeline are blank.
+
+What have you been working on since the start of 2025? Add it to
+`engagements` and the default view fills in.
+
+**Also needs your eye:**
+
+- **Engagement months are inferred.** I derived them from which employer you
+  were at when — the same guesses flagged in the project files. The map now
+  states them as fact.
+- **Overlaps** — I have AddEvent, Yopeso-internal and SIDES overlapping
+  through 2020-2022. The map handles concurrent clients fine, but check the
+  overlaps are real rather than an artefact of my guessing.
+- **CloudApps (Feb–Sep 2015)** — your CV says Remote. I assumed you were in
+  Makassar, between the Indonesia years and the move to Malaysia. There's no
+  client arc for that stretch because I don't know where they were.
+- **Chapter months** come straight off your Experience list and should be
+  right. Worth a glance anyway.
