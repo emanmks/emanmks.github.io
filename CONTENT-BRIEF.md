@@ -97,6 +97,18 @@ without one.
 
 ---
 
+## 4b. Which project shows on the home page
+
+Set `highlight: true` in that project's file in `src/content/projects/`.
+Exactly one should have it.
+
+Mark two and the build won't fail — it takes the **second** and prints a
+warning naming both. Mark none and it falls back to the first `featured`
+project, also with a warning. Either way you get a page, and the build log
+tells you to go fix it.
+
+---
+
 ## 5. The journey map — `src/data/journey.ts`
 
 The map and its scrubber read entirely from that one file.

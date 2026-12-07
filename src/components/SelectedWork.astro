@@ -1,12 +1,11 @@
 ---
-import { getProjects } from '../lib/projects';
+import { getProjects, getHighlighted } from '../lib/projects';
 
-const { featured } = await getProjects();
+const { all } = await getProjects();
 
-// One piece of work on the home page. Which one is whichever featured
-// project sorts first by `order` in src/content/projects/ — change that to
-// change this. Everything else lives on /works.
-const project = featured[0];
+// One piece of work on the home page: whichever project sets
+// `highlight: true` in src/content/projects/. Everything else is on /works.
+const project = getHighlighted(all);
 
 const FACES = [
 	{ key: 'activities', label: 'What I worked on' },

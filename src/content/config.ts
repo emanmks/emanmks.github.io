@@ -21,6 +21,10 @@ const projects = defineCollection({
 		userValue: z.string().default(''), // value to the client's own users
 
 		featured: z.boolean().default(false),
+
+		// Marks the single work item shown on the home page. Exactly one
+		// should carry it; see getHighlighted() for what happens otherwise.
+		highlight: z.boolean().default(false),
 		order: z.number(),
 	}),
 });

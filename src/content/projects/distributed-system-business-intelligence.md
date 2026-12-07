@@ -12,5 +12,6 @@ clientValue: "Head office could see the whole network in one place, instead of a
 userValue: "Branch staff stopped re-keying their own numbers into spreadsheets for somebody else's monthly report."
 # Draft — all four rewritten in your voice.
 featured: true
+highlight: true   # the one shown on the home page
 order: 1
 ---
