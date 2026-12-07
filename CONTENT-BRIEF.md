@@ -101,15 +101,9 @@ without one.
 
 The map and its scrubber read entirely from that one file.
 
-**The gap worth closing first.** The last engagement recorded is SIDES,
-ending 12.2024 — so that is the newest pill, and the one the section opens
-on. Two years are missing from the end of the story.
-
-What have you been working on since the start of 2025? Add an entry to
-`engagements` with `to: null` and it renders as `01.2025 - now`.
-
 One `engagements` entry = one pill. Order on screen is by start date, not
-array order, so you can append anywhere.
+array order, so you can append anywhere. `to: null` means ongoing and
+renders as `now` — SIDES uses it.
 
 **Also needs your eye:**
 

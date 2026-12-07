@@ -140,7 +140,7 @@ export const engagements: Engagement[] = [
 			{ label: 'Belgium', lon: 4.5, lat: 50.6 },
 		],
 		from: '2022-01',
-		to: '2026-12',
+		to: null, // ongoing
 	},
 ];
 
