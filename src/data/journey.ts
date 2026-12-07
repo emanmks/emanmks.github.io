@@ -105,22 +105,8 @@ export const engagements: Engagement[] = [
 		from: '2017-01',
 		to: '2019-02',
 	},
-	{
-		client: 'Raffall',
-		where: 'United Kingdom',
-		places: [{ label: 'United Kingdom', lon: -1.5, lat: 52.5 }],
-		from: '2019-03',
-		to: '2020-12',
-	},
-	{
-		client: 'AddEvent',
-		where: 'United States',
-		places: [{ label: 'United States', lon: -98, lat: 39 }],
-		from: '2020-01',
-		to: '2021-12',
-	},
-	{
-		client: 'Yopeso (internal)',
+  {
+		client: 'Yopeso (internal project)',
 		where: 'Romania, Moldova, Germany, Malaysia',
 		places: [
 			{ label: 'Romania', lon: 25, lat: 45.9 },
@@ -128,8 +114,34 @@ export const engagements: Engagement[] = [
 			{ label: 'Germany', lon: 10.4, lat: 51.1 },
 			PJ,
 		],
-		from: '2020-01',
+		from: '2019-03',
+		to: '2021-02',
+	},
+	{
+		client: 'Raffall',
+		where: 'United Kingdom',
+		places: [{ label: 'United Kingdom', lon: -1.5, lat: 52.5 }],
+		from: '2021-03',
 		to: '2022-12',
+	},
+	{
+		client: 'AddEvent',
+		where: 'United States',
+		places: [{ label: 'United States', lon: -98, lat: 39 }],
+		from: '2023-01',
+		to: '2024-06',
+	},
+	{
+		client: 'Yopeso (internal project)',
+		where: 'Romania, Moldova, Germany, Malaysia',
+		places: [
+			{ label: 'Romania', lon: 25, lat: 45.9 },
+			{ label: 'Moldova', lon: 28.4, lat: 47.0 },
+			{ label: 'Germany', lon: 10.4, lat: 51.1 },
+			PJ,
+		],
+		from: '2024-06',
+		to: '2024-08',
 	},
 	{
 		client: 'SIDES',
@@ -139,7 +151,7 @@ export const engagements: Engagement[] = [
 			{ label: 'Netherlands', lon: 5.3, lat: 52.1 },
 			{ label: 'Belgium', lon: 4.5, lat: 50.6 },
 		],
-		from: '2022-01',
+		from: '2024-09',
 		to: null, // ongoing
 	},
 ];

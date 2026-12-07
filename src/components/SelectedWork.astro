@@ -1,73 +1,59 @@
 ---
 import { getProjects } from '../lib/projects';
 
-const { featured, all } = await getProjects();
+const { featured } = await getProjects();
 
-// Four fixed faces per work item. Company and stack are deliberately absent:
-// what was built, what it taught, and who it helped are the interesting parts.
+// One piece of work on the home page. Which one is whichever featured
+// project sorts first by `order` in src/content/projects/ — change that to
+// change this. Everything else lives on /works.
+const project = featured[0];
+
 const FACES = [
 	{ key: 'activities', label: 'What I worked on' },
 	{ key: 'concepts', label: 'What it meant learning' },
 	{ key: 'clientValue', label: 'Value to the client' },
 	{ key: 'userValue', label: 'Value to their users' },
 ] as const;
+
+const faces = project ? FACES.filter((f) => project.data[f.key]) : [];
 ---
 
 <section id="work">
 	<div class="container">
 		<h2 class="section-label">Selected work</h2>
 
-		<ol class="work">
-			{
-				featured.map((project) => {
-					const d = project.data;
-					const faces = FACES.filter((f) => d[f.key]);
-					return (
-						<li class="row">
-							<h3>{d.title}</h3>
-							{d.outcome && <p class="outcome">{d.outcome}</p>}
+		{
+			project && (
+				<article class="item">
+					<h3>{project.data.title}</h3>
+					{project.data.outcome && <p class="outcome">{project.data.outcome}</p>}
 
-							{faces.length > 0 && (
-								<dl class="faces">
-									{faces.map((f) => (
-										<div class="face">
-											<dt>{f.label}</dt>
-											<dd>{d[f.key]}</dd>
-										</div>
-									))}
-								</dl>
-							)}
-						</li>
-					);
-				})
-			}
-		</ol>
+					{faces.length > 0 && (
+						<dl class="faces">
+							{faces.map((f) => (
+								<div class="face">
+									<dt>{f.label}</dt>
+									<dd>{project.data[f.key]}</dd>
+								</div>
+							))}
+						</dl>
+					)}
+				</article>
+			)
+		}
 
 		<p class="more">
-			<a href="/works">All {all.length} projects →</a>
+			<a class="btn" href="/works">Check my projects journey</a>
 		</p>
 	</div>
 </section>
 
 <style>
-	.work {
-		list-style: none;
-		margin: 0 0 4rem;
-		padding: 0;
-		display: grid;
-		gap: 3.5rem;
-	}
-
-	.row {
-		margin: 0;
-		padding-bottom: 3.5rem;
-		border-bottom: 1px solid var(--rule);
+	.item {
 		max-width: 52rem;
-	}
-
-	.work > .row:last-child {
-		border-bottom: none;
-		padding-bottom: 0;
+		padding-bottom: 2.5rem;
+		margin-bottom: 2.5rem;
+		border-bottom: 1px solid var(--rule);
 	}
 
 	h3 {
@@ -107,23 +93,8 @@ const FACES = [
 		font-variation-settings: 'MONO' 0;
 	}
 
-	/* Same treatment as the hero email — the one other place on the page
-	   that asks you to go somewhere. */
 	.more {
-		font-size: var(--text-display);
-		line-height: 1.2;
 		margin: 0;
-	}
-
-	.more a {
-		color: var(--ink);
-		text-decoration: none;
-		border-bottom: 2px solid var(--accent);
-		padding-bottom: 0.1em;
-	}
-
-	.more a:hover {
-		color: var(--accent);
 	}
 
 	@media (max-width: 768px) {
