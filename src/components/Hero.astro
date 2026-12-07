@@ -14,27 +14,27 @@ const { availability } = Astro.props;
 const audiences = [
 	{
 		id: 'product',
-		chip: 'Product owner',
+		chip: 'Product/Business Owner',
 		body: `I start from the problem your customers actually have, not the ticket as written. Procurement spread across a group of companies, fulfilment stopping at a manual handover, a 300-branch network nobody could see at once — each existed because somebody's work was painful. The measure was always whether that pain went away.`,
 	},
 	{
 		id: 'recruiter',
-		chip: 'Recruiter',
+		chip: 'Recruiter/HR',
 		body: `Fifteen years across Indonesian government contracts, a Malaysian conglomerate, and remote teams in Germany, the Netherlands, the UK and the US. Each had its own idea of how a decision gets made — some by committee and document, some by a message at eleven at night. I read which one I'm in before trying to change anything.`,
 	},
 	{
 		id: 'tech-lead',
-		chip: 'Tech lead',
+		chip: 'Tech Lead',
 		body: `I try to leave a team able to do without me what it could only do with me. That means writing things down for whoever maintains it next — not only other engineers, but QA, ops, and the person who picks it up in two years. Being the only one who understands something is a bug in how I worked.`,
 	},
 	{
 		id: 'teammate',
-		chip: 'Teammate',
+		chip: 'Future Teammates',
 		body: `I work from Makassar, and on most teams I've been the only person in my timezone. So I write the context down, I don't block on an answer I can wait for, and I hand work over in a state you can pick up while I'm asleep. Small city in Indonesia, to platforms serving millions in Europe and the US.`,
 	},
 	{
 		id: 'curious',
-		chip: 'Curious',
+		chip: 'Just Curious',
 		body: `I'm an ordinary person who happens to work in software. I have a family, a faith, and a reasonably clear sense of what I will and won't help build. I'd like the work to be useful to people beyond the company paying for it. That's most of it, really.`,
 	},
 ];
@@ -221,17 +221,20 @@ const DEFAULT_AUDIENCE = 'product';
 
 	legend {
 		padding: 0;
-		margin-bottom: 0.6rem;
-		font-size: var(--text-label);
-		text-transform: uppercase;
-		letter-spacing: 0.1em;
+		margin-bottom: 0.7rem;
+		font-size: var(--text-meta);
 		color: var(--ink-muted);
 	}
 
 	.chips-row {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
+		flex-wrap: nowrap;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.opt {
+		flex: none;
 	}
 
 	.opt input {
@@ -243,6 +246,7 @@ const DEFAULT_AUDIENCE = 'product';
 
 	.opt label {
 		display: inline-block;
+		white-space: nowrap;
 		padding: 0.32rem 0.75rem;
 		font-size: var(--text-meta);
 		color: var(--ink-muted);
@@ -322,6 +326,14 @@ const DEFAULT_AUDIENCE = 'product';
 	@media (max-height: 640px) {
 		.hero {
 			min-height: 0;
+		}
+	}
+
+	@media (max-width: 880px) {
+		.chips-row {
+			flex-wrap: wrap;
+			justify-content: flex-start;
+			gap: 0.4rem;
 		}
 	}
 
