@@ -75,7 +75,7 @@ const DEFAULT_AUDIENCE = 'product';
 				<div class="chips-row">
 					{
 						audiences.map((a) => (
-							<span class="opt">
+							<span class="pill">
 								<input
 									type="radio"
 									name="audience"
@@ -232,49 +232,8 @@ const DEFAULT_AUDIENCE = 'product';
 		gap: 0.4rem;
 	}
 
-	.opt {
+	.pill {
 		flex: none;
-	}
-
-	.opt input {
-		position: absolute;
-		opacity: 0;
-		width: 1px;
-		height: 1px;
-	}
-
-	.opt label {
-		display: inline-block;
-		white-space: nowrap;
-		padding: 0.32rem 0.75rem;
-		font-size: var(--text-meta);
-		color: var(--ink-muted);
-		background: transparent;
-		border: 1px solid var(--rule-strong);
-		border-radius: 999px;
-		cursor: pointer;
-		transition:
-			color 0.15s ease,
-			border-color 0.15s ease,
-			background 0.15s ease;
-	}
-
-	.opt label:hover {
-		color: var(--ink);
-		border-color: var(--accent);
-	}
-
-	.opt input:checked + label {
-		color: var(--accent-ink);
-		background: var(--accent);
-		border-color: var(--accent);
-	}
-
-	/* The input is visually hidden, so the ring has to ride on the label —
-	   otherwise keyboard users get no focus indication at all. */
-	.opt input:focus-visible + label {
-		outline: 2px solid var(--accent);
-		outline-offset: 3px;
 	}
 
 	.audience:has(#aud-product:checked) .panel[data-for='product'],

@@ -30,7 +30,7 @@ export type Engagement = {
 	where: string;
 	places: Place[];
 	from: string;
-	to: string;
+	to: string | null; // null = ongoing, renders as "now"
 };
 
 const MAKASSAR: Place = { label: 'Makassar, Indonesia', lon: 119.4, lat: -5.1 };

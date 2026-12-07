@@ -1,53 +1,60 @@
 ---
 import { COLS, ROWS, landPath, project, arcPath } from '../lib/worldmap';
-import {
-	chapters,
-	engagements,
-	monthIndex,
-	label,
-	LAST,
-	NOW,
-	START,
-	START_YEAR,
-	END_YEAR,
-} from '../data/journey';
+import { chapters, engagements, monthIndex } from '../data/journey';
 
-// Everything geometric is resolved here, at build time. The browser only
-// toggles classes.
+/*
+ * ┌─ WHERE THE DATA LIVES ────────────────────────────────────────────────┐
+ * │ src/data/journey.ts — the only file to edit.                          │
+ * │                                                                       │
+ * │   engagements[]  one pill each, in the order they started. Add, edit  │
+ * │                  or remove entries and the pills, arcs, markers and   │
+ * │                  readout all follow. Nothing here is hardcoded.       │
+ * │   chapters[]     where you were based. The pill's origin point is     │
+ * │                  whichever chapter contains that engagement's start.  │
+ * └───────────────────────────────────────────────────────────────────────┘
+ */
+
 const land = landPath();
 
-// Distinct names: the string dates are still needed for the labels.
-const span = (from: string, to: string | null) => ({
-	mFrom: monthIndex(from),
-	mTo: to ? monthIndex(to) : LAST,
-});
+/** 'YYYY-MM' -> 'mm.yyyy'; null -> 'now' for an ongoing engagement. */
+const fmt = (ym: string | null) => {
+	if (!ym) return 'now';
+	const [y, m] = ym.split('-');
+	return `${m}.${y}`;
+};
 
-const bases = chapters.map((c) => {
-	const [x, y] = project(c.base.lon, c.base.lat);
-	return { ...c, ...span(c.from, c.to), x, y };
-});
+// Chronological, oldest first — the order the pills appear in.
+const periods = [...engagements]
+	.sort((a, b) => monthIndex(a.from) - monthIndex(b.from))
+	.map((e, i) => {
+		const chapter =
+			chapters.find(
+				(c) =>
+					monthIndex(c.from) <= monthIndex(e.from) &&
+					(!c.to || monthIndex(c.to) >= monthIndex(e.from))
+			) ?? chapters[0];
 
-const links = engagements.flatMap((e, ei) => {
-	const chapter =
-		chapters.find(
-			(c) => monthIndex(c.from) <= monthIndex(e.from) && (!c.to || monthIndex(c.to) >= monthIndex(e.from))
-		) ?? chapters[0];
-	const origin = project(chapter.base.lon, chapter.base.lat);
-	return e.places.map((p, pi) => {
-		const [x, y] = project(p.lon, p.lat);
+		const origin = project(chapter.base.lon, chapter.base.lat);
 		return {
-			key: `${ei}-${pi}`,
-			...span(e.from, e.to),
-			d: arcPath(origin, [x, y]),
-			x,
-			y,
-			label: p.label,
+			i,
+			id: `period-${i}`,
+			range: `${fmt(e.from)} - ${fmt(e.to)}`,
+			client: e.client,
+			where: e.where,
+			base: chapter.base.label,
+			employer: chapter.employer,
+			role: chapter.role,
+			ox: origin[0],
+			oy: origin[1],
+			targets: e.places.map((p) => {
+				const [x, y] = project(p.lon, p.lat);
+				return { x, y, label: p.label, d: arcPath(origin, [x, y]) };
+			}),
 		};
 	});
-});
 
-const info = engagements.map((e) => ({ ...e, ...span(e.from, e.to) }));
-const years = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => START_YEAR + i);
+// Opens on the most recent period.
+const DEFAULT = periods.length - 1;
 ---
 
 <section id="experience" class="journey">
@@ -60,135 +67,70 @@ const years = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => START_
 				viewBox={`0 0 ${COLS} ${ROWS}`}
 				preserveAspectRatio="xMidYMid meet"
 				role="img"
-				aria-label="World map showing where I was working and where the client was, for the selected month."
+				aria-label="World map showing where I was based and where the client was, for the selected period."
 			>
 				<path class="land" d={land} />
 
 				{
-					links.map((l) => (
-						<g class="link" data-from={l.mFrom} data-to={l.mTo}>
-							<path class="arc" d={l.d} />
-							<circle class="target" cx={l.x} cy={l.y} r="0.42" />
-						</g>
-					))
-				}
-
-				{
-					bases.map((b) => (
-						<g class="base" data-from={b.mFrom} data-to={b.mTo}>
-							<circle class="halo" cx={b.x} cy={b.y} r="0.9" />
-							<circle class="dot" cx={b.x} cy={b.y} r="0.42" />
+					periods.map((p) => (
+						<g class="plot" data-i={p.i}>
+							{p.targets.map((t) => (
+								<path class="arc" d={t.d} />
+							))}
+							{p.targets.map((t) => (
+								<circle class="target" cx={t.x} cy={t.y} r="0.42" />
+							))}
+							<circle class="halo" cx={p.ox} cy={p.oy} r="0.9" />
+							<circle class="origin" cx={p.ox} cy={p.oy} r="0.42" />
 						</g>
 					))
 				}
 			</svg>
 		</div>
 
-		<!-- Info. Every state is rendered; the script only reveals one set. -->
 		<div class="readout">
-			<div class="col">
-				<p class="col-label">Based in</p>
-				{
-					bases.map((b) => (
-						<div class="state base-state" data-from={b.mFrom} data-to={b.mTo}>
-							<p class="primary">{b.base.label}</p>
+			{
+				periods.map((p) => (
+					<div class="state" data-i={p.i}>
+						<div class="col">
+							<p class="col-label">Based in</p>
+							<p class="primary">{p.base}</p>
 							<p class="secondary">
-								{b.role} · {b.employer}
-							</p>
-							<p class="range">
-								{label(b.from)} — {b.to ? label(b.to) : 'now'}
+								{p.role} · {p.employer}
 							</p>
 						</div>
-					))
-				}
-			</div>
+						<div class="col">
+							<p class="col-label">Working for</p>
+							<p class="primary">{p.client}</p>
+							<p class="secondary">{p.where}</p>
+							<p class="range">{p.range}</p>
+						</div>
+					</div>
+				))
+			}
+		</div>
 
-			<div class="col">
-				<p class="col-label">Working for</p>
+		<fieldset class="periods">
+			<legend>Pick a period…</legend>
+			<div class="pill-row">
 				{
-					info.map((e) => (
-						<div class="state client-state" data-from={e.mFrom} data-to={e.mTo}>
-							<p class="primary">{e.client}</p>
-							<p class="secondary">{e.where}</p>
-							<p class="range">
-								{label(e.from)} — {label(e.to)}
-							</p>
-						</div>
+					periods.map((p) => (
+						<span class="pill">
+							<input
+								type="radio"
+								name="period"
+								id={p.id}
+								value={p.i}
+								checked={p.i === DEFAULT}
+							/>
+							<label for={p.id}>{p.range}</label>
+						</span>
 					))
 				}
-				<p class="state empty" id="no-client">No client engagement recorded for this month.</p>
 			</div>
-		</div>
-
-		<div class="scrubber">
-			<div class="ruler" aria-hidden="true">
-				<svg viewBox={`0 0 ${LAST} 10`} preserveAspectRatio="none">
-					{
-						Array.from({ length: LAST + 1 }, (_, i) => (
-							<line x1={i} x2={i} y1={i % 12 === 0 ? 0 : 5} y2="10" />
-						))
-					}
-				</svg>
-				<div class="years">
-					{years.map((y) => <span>{String(y).slice(2)}</span>)}
-				</div>
-			</div>
-
-			<label class="visually-hidden" for="when">
-				Month, from September 2007 to now
-			</label>
-			<input
-				type="range"
-				id="when"
-				min="0"
-				max={LAST}
-				value={LAST}
-				step="1"
-				aria-describedby="when-out"
-			/>
-			<output id="when-out" for="when">{label(NOW)}</output>
-		</div>
+		</fieldset>
 	</div>
 </section>
-
-<script>
-	const slider = document.getElementById('when') as HTMLInputElement | null;
-	const out = document.getElementById('when-out');
-	const empty = document.getElementById('no-client');
-
-	if (slider) {
-		const timed = Array.from(
-			document.querySelectorAll<HTMLElement>('.journey [data-from]')
-		).map((el) => ({
-			el,
-			from: Number(el.dataset.from),
-			to: Number(el.dataset.to),
-		}));
-
-		const clients = timed.filter((t) => t.el.classList.contains('client-state'));
-
-		const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-		const stamp = (i: number) => {
-			const m = 8 + i; // START is 2007-09, month index 8 of that year
-			return `${MONTHS[m % 12]} ${2007 + Math.floor(m / 12)}`;
-		};
-
-		const apply = () => {
-			const i = Number(slider.value);
-			let anyClient = false;
-			for (const t of timed) {
-				const on = i >= t.from && i <= t.to;
-				t.el.classList.toggle('is-on', on);
-				if (on && t.el.classList.contains('client-state')) anyClient = true;
-			}
-			if (empty) empty.classList.toggle('is-on', !anyClient && clients.length > 0);
-			if (out) out.textContent = stamp(i);
-		};
-
-		slider.addEventListener('input', apply);
-		apply();
-	}
-</script>
 
 <style>
 	.map-wrap {
@@ -209,20 +151,11 @@ const years = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => START_
 		opacity: 0.55;
 	}
 
-	/* Everything time-bound is hidden until the scrubber says otherwise. */
-	.link,
-	.base,
+	/* Everything period-bound is hidden; the matching :has() rule below
+	   reveals exactly one set. Same device as the hero — no JavaScript. */
+	.plot,
 	.state {
 		display: none;
-	}
-
-	.link.is-on,
-	.base.is-on {
-		display: block;
-	}
-
-	.state.is-on {
-		display: block;
 	}
 
 	.arc {
@@ -244,7 +177,7 @@ const years = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => START_
 	.target {
 		fill: var(--accent);
 		opacity: 0;
-		animation: pop 0.4s ease 0.75s forwards;
+		animation: pop 0.4s ease 0.7s forwards;
 	}
 
 	@keyframes pop {
@@ -253,16 +186,16 @@ const years = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => START_
 		}
 	}
 
-	.dot {
+	.origin {
 		fill: var(--ink);
 	}
 
 	.halo {
 		fill: var(--accent);
 		opacity: 0.25;
-		animation: breathe 2.6s ease-in-out infinite;
 		transform-box: fill-box;
 		transform-origin: center;
+		animation: breathe 2.6s ease-in-out infinite;
 	}
 
 	@keyframes breathe {
@@ -280,13 +213,26 @@ const years = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => START_
 	/* --- readout ------------------------------------------------------ */
 
 	.readout {
-		display: grid;
+		max-width: 56rem;
+		margin-bottom: 1.75rem;
+		min-height: 6.5rem; /* holds height so the pills don't shift */
+	}
+
+	.state {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 1.5rem 2.5rem;
-		max-width: 56rem;
-		margin-bottom: 2rem;
-		min-height: 7rem; /* holds its height as the scrubber moves */
-		align-content: start;
+		animation: fade 0.3s ease both;
+	}
+
+	@keyframes fade {
+		from {
+			opacity: 0;
+			transform: translateY(4px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
 	}
 
 	.col-label {
@@ -313,108 +259,46 @@ const years = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => START_
 	}
 
 	.range {
-		margin: 0;
+		margin: 0.25rem 0 0;
 		font-size: 0.75rem;
 		color: var(--accent);
 		font-variant-numeric: tabular-nums;
 	}
 
-	.client-state + .client-state {
-		margin-top: 0.85rem;
-	}
+	/* --- period pills ------------------------------------------------- */
 
-	.empty {
+	.periods {
 		margin: 0;
-		font-size: 0.8125rem;
-		color: var(--ink-muted);
-		font-variation-settings: 'MONO' 0;
-	}
-
-	/* --- scrubber ----------------------------------------------------- */
-
-	.scrubber {
+		padding: 0;
+		border: 0;
 		max-width: 56rem;
 	}
 
-	.ruler svg {
-		display: block;
-		width: 100%;
-		height: 10px;
-	}
-
-	.ruler line {
-		stroke: var(--rule-strong);
-		stroke-width: 1;
-		vector-effect: non-scaling-stroke;
-	}
-
-	.years {
-		display: flex;
-		justify-content: space-between;
-		font-size: 0.65rem;
-		color: var(--ink-muted);
-		font-variant-numeric: tabular-nums;
-		margin-top: 0.2rem;
-	}
-
-	input[type='range'] {
-		-webkit-appearance: none;
-		appearance: none;
-		width: 100%;
-		margin: 0.5rem 0 0;
-		background: transparent;
-		cursor: ew-resize;
-	}
-
-	input[type='range']::-webkit-slider-runnable-track {
-		height: 2px;
-		background: var(--rule-strong);
-	}
-
-	input[type='range']::-moz-range-track {
-		height: 2px;
-		background: var(--rule-strong);
-	}
-
-	input[type='range']::-webkit-slider-thumb {
-		-webkit-appearance: none;
-		appearance: none;
-		width: 14px;
-		height: 14px;
-		margin-top: -6px;
-		border-radius: 50%;
-		background: var(--accent);
-		border: 2px solid var(--bg);
-	}
-
-	input[type='range']::-moz-range-thumb {
-		width: 14px;
-		height: 14px;
-		border: 2px solid var(--bg);
-		border-radius: 50%;
-		background: var(--accent);
-	}
-
-	input[type='range']:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 4px;
-	}
-
-	output {
-		display: block;
-		margin-top: 0.6rem;
+	legend {
+		padding: 0;
+		margin-bottom: 0.7rem;
 		font-size: var(--text-meta);
-		color: var(--ink);
+		color: var(--ink-muted);
+	}
+
+	/* Seven of these at mm.yyyy - mm.yyyy overflow one line, so unlike the
+	   hero's row these wrap. */
+	.pill-row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	.pill label {
 		font-variant-numeric: tabular-nums;
 	}
 
 	@media (max-width: 680px) {
-		.readout {
+		.state {
 			grid-template-columns: 1fr;
-			min-height: 0;
 		}
-		.years span:nth-child(even) {
-			visibility: hidden;
+		.readout {
+			min-height: 0;
 		}
 	}
 
@@ -427,8 +311,20 @@ const years = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => START_
 			animation: none;
 			opacity: 1;
 		}
-		.halo {
+		.halo,
+		.state {
 			animation: none;
 		}
 	}
 </style>
+
+<!-- One :has() pair per period. Generated, so adding an engagement to
+     journey.ts needs no change here. -->
+<style is:inline set:html={periods
+	.map(
+		(p) =>
+			`.journey:has(#${p.id}:checked) .plot[data-i="${p.i}"]{display:block}` +
+			`.journey:has(#${p.id}:checked) .state[data-i="${p.i}"]{display:grid}`
+	)
+	.join('')}
+/>
