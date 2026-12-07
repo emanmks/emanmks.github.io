@@ -1,0 +1,51 @@
+---
+interface Props {
+	email: string;
+}
+const { email } = Astro.props;
+---
+
+<section id="contact">
+	<div class="container">
+		<h2 class="section-label">Contact</h2>
+
+		<p class="lead">
+			If you have a system that needs rebuilding, migrating, or untangling — I'd
+			like to hear about it.
+		</p>
+
+		{/* Display size, not a 0.75rem grey link at the bottom of the page. */}
+		<p class="email"><a href={`mailto:${email}`}>{email}</a></p>
+	</div>
+</section>
+
+<style>
+	section {
+		padding-block: 2rem 0;
+	}
+
+	.lead {
+		font-size: var(--text-lead);
+		max-width: 30ch;
+		color: var(--ink-muted);
+		margin-bottom: 1.5rem;
+	}
+
+	.email {
+		font-size: var(--text-display);
+		line-height: 1.2;
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.email a {
+		color: var(--ink);
+		text-decoration: none;
+		border-bottom: 2px solid var(--accent);
+		padding-bottom: 0.1em;
+	}
+
+	.email a:hover {
+		color: var(--accent);
+	}
+</style>

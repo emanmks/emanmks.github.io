@@ -1,30 +1,27 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
-import RecentWorks from '../components/RecentWorks.astro';
-import Portfolio from '../components/Portfolio.astro';
-import Technologies from '../components/Technologies.astro';
+import SelectedWork from '../components/SelectedWork.astro';
 import Experience from '../components/Experience.astro';
-import Education from '../components/Education.astro';
 import Testimonial from '../components/Testimonial.astro';
-import Brands from '../components/Brands.astro';
+import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
+
+const EMAIL = 'solaiman.mansyur@gmail.com';
+
+// Set once you've confirmed it's true — see CONTENT-BRIEF.md, question (a).
+// e.g. availability="Available for contract work from March 2027"
 ---
 
-<Layout title="Solaiman Mansyur - Crafting Code, Building Futures">
-	<Hero name='Solaiman Mansyur' title='Software Developer ' tagline='Solving Problems, Crafting Code, Building Futures' />
-
-	<Portfolio />
-
-	<Technologies />
-
-	<Experience />
-
-	<Testimonial />
-
+<Layout title="Solaiman Mansyur — Backend and Platform Engineer">
+	<Nav />
+	<main>
+		<Hero email={EMAIL} />
+		<SelectedWork />
+		<Experience />
+		<Testimonial />
+		<Contact email={EMAIL} />
+	</main>
 	<Footer />
 </Layout>
-
-<style>
-
-</style>
