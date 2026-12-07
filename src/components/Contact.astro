@@ -1,8 +1,10 @@
 ---
 interface Props {
 	email: string;
+	/** Path to a CV in public/, e.g. "/solaiman-mansyur-cv.pdf". */
+	cv?: string;
 }
-const { email } = Astro.props;
+const { email, cv } = Astro.props;
 ---
 
 <section id="contact">
@@ -14,8 +16,10 @@ const { email } = Astro.props;
 			like to hear about it.
 		</p>
 
-		{/* Display size, not a 0.75rem grey link at the bottom of the page. */}
-		<p class="email"><a href={`mailto:${email}`}>{email}</a></p>
+		<div class="actions">
+			<a class="btn" href={`mailto:${email}`}>{email}</a>
+			{cv && <a class="btn btn-quiet" href={cv}>CV</a>}
+		</div>
 	</div>
 </section>
 
@@ -28,24 +32,39 @@ const { email } = Astro.props;
 		font-size: var(--text-lead);
 		max-width: 30ch;
 		color: var(--ink-muted);
-		margin-bottom: 1.5rem;
+		margin-bottom: 1.75rem;
 	}
 
-	.email {
-		font-size: var(--text-display);
-		line-height: 1.2;
-		margin: 0;
-		overflow-wrap: anywhere;
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
 	}
 
-	.email a {
-		color: var(--ink);
+	.btn {
+		display: inline-block;
+		padding: 0.55rem 1.1rem;
+		font-size: var(--text-meta);
 		text-decoration: none;
-		border-bottom: 2px solid var(--accent);
-		padding-bottom: 0.1em;
+		border-radius: 999px;
+		background: var(--accent);
+		color: var(--accent-ink);
+		border: 1px solid var(--accent);
+		transition: opacity 0.15s ease;
 	}
 
-	.email a:hover {
-		color: var(--accent);
+	.btn:hover {
+		opacity: 0.85;
+	}
+
+	.btn-quiet {
+		background: transparent;
+		color: var(--ink);
+		border-color: var(--rule-strong);
+	}
+
+	.btn-quiet:hover {
+		border-color: var(--accent);
+		opacity: 1;
 	}
 </style>

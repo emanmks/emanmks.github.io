@@ -2,11 +2,9 @@
 interface Props {
 	/** e.g. "Available for contract work from March 2027". Omitted until true. */
 	availability?: string;
-	cv?: string;
-	email: string;
 }
 
-const { availability, cv, email } = Astro.props;
+const { availability } = Astro.props;
 
 // Five readings of the same career, switched on CSS :checked. No JavaScript
 // on this page.
@@ -16,27 +14,27 @@ const { availability, cv, email } = Astro.props;
 const audiences = [
 	{
 		id: 'product',
-		chip: 'Product / business owner',
+		chip: 'Product owner',
 		body: `I start from the problem your customers actually have, not the ticket as written. Procurement spread across a group of companies, fulfilment stopping at a manual handover, a 300-branch network nobody could see at once — each existed because somebody's work was painful. The measure was always whether that pain went away.`,
 	},
 	{
 		id: 'recruiter',
-		chip: 'Recruiter / HR',
+		chip: 'Recruiter',
 		body: `Fifteen years across Indonesian government contracts, a Malaysian conglomerate, and remote teams in Germany, the Netherlands, the UK and the US. Each had its own idea of how a decision gets made — some by committee and document, some by a message at eleven at night. I read which one I'm in before trying to change anything.`,
 	},
 	{
 		id: 'tech-lead',
-		chip: 'Tech lead / engineering manager',
+		chip: 'Tech lead',
 		body: `I try to leave a team able to do without me what it could only do with me. That means writing things down for whoever maintains it next — not only other engineers, but QA, ops, and the person who picks it up in two years. Being the only one who understands something is a bug in how I worked.`,
 	},
 	{
 		id: 'teammate',
-		chip: 'Future teammate',
+		chip: 'Teammate',
 		body: `I work from Makassar, and on most teams I've been the only person in my timezone. So I write the context down, I don't block on an answer I can wait for, and I hand work over in a state you can pick up while I'm asleep. Small city in Indonesia, to platforms serving millions in Europe and the US.`,
 	},
 	{
 		id: 'curious',
-		chip: 'Just curious',
+		chip: 'Curious',
 		body: `I'm an ordinary person who happens to work in software. I have a family, a faith, and a reasonably clear sense of what I will and won't help build. I'd like the work to be useful to people beyond the company paying for it. That's most of it, really.`,
 	},
 ];
@@ -91,11 +89,6 @@ const DEFAULT_AUDIENCE = 'product';
 					}
 				</div>
 			</fieldset>
-
-			<div class="actions">
-				<a class="btn" href={`mailto:${email}`}>{email}</a>
-				{cv && <a class="btn btn-quiet" href={cv}>CV</a>}
-			</div>
 
 			{
 				availability && (
@@ -220,7 +213,7 @@ const DEFAULT_AUDIENCE = 'product';
 	}
 
 	fieldset {
-		margin: 0 0 1.5rem;
+		margin: 0;
 		padding: 0;
 		border: 0;
 	}
@@ -305,41 +298,6 @@ const DEFAULT_AUDIENCE = 'product';
 		.panel[data-for='product'] {
 			display: block;
 		}
-	}
-
-	/* --- the gold pill ------------------------------------------------ */
-
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-	}
-
-	.btn {
-		display: inline-block;
-		padding: 0.55rem 1.1rem;
-		font-size: var(--text-meta);
-		text-decoration: none;
-		border-radius: 999px;
-		background: var(--accent);
-		color: var(--accent-ink);
-		border: 1px solid var(--accent);
-		transition: opacity 0.15s ease;
-	}
-
-	.btn:hover {
-		opacity: 0.85;
-	}
-
-	.btn-quiet {
-		background: transparent;
-		color: var(--ink);
-		border-color: var(--rule-strong);
-	}
-
-	.btn-quiet:hover {
-		border-color: var(--accent);
-		opacity: 1;
 	}
 
 	.availability {
