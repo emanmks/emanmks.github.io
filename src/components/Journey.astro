@@ -1,6 +1,13 @@
 ---
 import { COLS, ROWS, landPath, project, arcPath } from '../lib/worldmap';
-import { chapters, engagements, monthIndex } from '../data/journey';
+import {
+	chapters,
+	engagements,
+	monthIndex,
+	LAST,
+	START_YEAR,
+	END_YEAR,
+} from '../data/journey';
 
 /*
  * ┌─ WHERE THE DATA LIVES ────────────────────────────────────────────────┐
@@ -35,9 +42,17 @@ const periods = [...engagements]
 			) ?? chapters[0];
 
 		const origin = project(chapter.base.lon, chapter.base.lat);
+
+		// Where this period sits across the whole 2007-to-now span. The
+		// strip is passive, so both numbers are resolved here.
+		const a = monthIndex(e.from);
+		const b = e.to ? monthIndex(e.to) : LAST;
+
 		return {
 			i,
 			id: `period-${i}`,
+			left: (a / LAST) * 100,
+			width: ((b - a) / LAST) * 100,
 			range: `${fmt(e.from)} - ${fmt(e.to)}`,
 			client: e.client,
 			where: e.where,
@@ -108,6 +123,37 @@ const DEFAULT = periods.length - 1;
 					</div>
 				))
 			}
+		</div>
+
+		<!-- Passive: it reports the selected period, it does not set it. The
+		     readout above already states the range in words, so this is
+		     hidden from assistive tech rather than repeating it. -->
+		<div class="timeline" aria-hidden="true">
+			<div class="track">
+				<svg class="ticks" viewBox={`0 0 ${LAST} 10`} preserveAspectRatio="none">
+					{
+						Array.from({ length: LAST + 1 }, (_, m) => (
+							<line x1={m} x2={m} y1={m % 12 === 0 ? 0 : 5} y2="10" />
+						))
+					}
+				</svg>
+				{
+					periods.map((p) => (
+						<span
+							class="span"
+							data-i={p.i}
+							style={`left:${p.left.toFixed(2)}%;width:${p.width.toFixed(2)}%`}
+						/>
+					))
+				}
+			</div>
+			<div class="years">
+				{
+					Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, k) => (
+						<span>{String(START_YEAR + k).slice(2)}</span>
+					))
+				}
+			</div>
 		</div>
 
 		<fieldset class="periods">
@@ -265,6 +311,61 @@ const DEFAULT = periods.length - 1;
 		font-variant-numeric: tabular-nums;
 	}
 
+	/* --- passive timeline --------------------------------------------- */
+
+	.timeline {
+		max-width: 56rem;
+		margin-bottom: 1.25rem;
+	}
+
+	.track {
+		position: relative;
+	}
+
+	.ticks {
+		display: block;
+		width: 100%;
+		height: 12px;
+	}
+
+	.ticks line {
+		stroke: var(--rule-strong);
+		stroke-width: 1;
+		vector-effect: non-scaling-stroke;
+	}
+
+	.span {
+		display: none;
+		position: absolute;
+		top: 0;
+		height: 12px;
+		min-width: 2px;
+		background: var(--accent);
+		border-radius: 1px;
+		transform-origin: left center;
+		animation: sweep 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+	}
+
+	@keyframes sweep {
+		from {
+			transform: scaleX(0);
+			opacity: 0.4;
+		}
+		to {
+			transform: scaleX(1);
+			opacity: 1;
+		}
+	}
+
+	.years {
+		display: flex;
+		justify-content: space-between;
+		margin-top: 0.3rem;
+		font-size: 0.65rem;
+		color: var(--ink-muted);
+		font-variant-numeric: tabular-nums;
+	}
+
 	/* --- period pills ------------------------------------------------- */
 
 	.periods {
@@ -300,6 +401,9 @@ const DEFAULT = periods.length - 1;
 		.readout {
 			min-height: 0;
 		}
+		.years span:nth-child(even) {
+			visibility: hidden;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -312,7 +416,8 @@ const DEFAULT = periods.length - 1;
 			opacity: 1;
 		}
 		.halo,
-		.state {
+		.state,
+		.span {
 			animation: none;
 		}
 	}
@@ -324,7 +429,8 @@ const DEFAULT = periods.length - 1;
 	.map(
 		(p) =>
 			`.journey:has(#${p.id}:checked) .plot[data-i="${p.i}"]{display:block}` +
-			`.journey:has(#${p.id}:checked) .state[data-i="${p.i}"]{display:grid}`
+			`.journey:has(#${p.id}:checked) .state[data-i="${p.i}"]{display:grid}` +
+			`.journey:has(#${p.id}:checked) .span[data-i="${p.i}"]{display:block}`
 	)
 	.join('')}
 />
