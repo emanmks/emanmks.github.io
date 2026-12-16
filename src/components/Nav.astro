@@ -1,0 +1,76 @@
+---
+interface Props {
+	/** On a case-study page the name links home instead of to the top. */
+	home?: boolean;
+}
+const { home = false } = Astro.props;
+---
+
+<nav aria-label="Primary">
+	<div class="container nav-inner">
+		<a href={home ? '/' : '#top'} class="nav-name">Solaiman Mansyur</a>
+		<ul>
+			<li><a href={home ? '/#work' : '#work'}>work</a></li>
+			<li><a href={home ? '/#experience' : '#experience'}>experience</a></li>
+			<li><a href={home ? '/#contact' : '#contact'}>contact</a></li>
+		</ul>
+	</div>
+</nav>
+
+<style>
+	nav {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		background: color-mix(in srgb, var(--bg) 88%, transparent);
+		backdrop-filter: blur(8px);
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.nav-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		/* Fixed, so --nav-h stays true and the hero can fill what's left. */
+		height: var(--nav-h);
+	}
+
+	.nav-name {
+		font-size: var(--text-meta);
+		font-weight: 500;
+		letter-spacing: 0.02em;
+		color: var(--ink);
+		text-decoration: none;
+	}
+
+	ul {
+		display: flex;
+		gap: 1.25rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		font-size: var(--text-meta);
+	}
+
+	li {
+		margin: 0;
+	}
+
+	ul a {
+		color: var(--ink-muted);
+		text-decoration: none;
+	}
+
+	ul a:hover {
+		color: var(--accent);
+	}
+
+	/* Below 480px the section links are reachable by scrolling anyway;
+	   the name and one action are what matter. */
+	@media (max-width: 480px) {
+		li:not(:last-child) {
+			display: none;
+		}
+	}
+</style>

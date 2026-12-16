@@ -1,80 +1,81 @@
 ---
 const testimonials = [
-  {
-    name: "Peter Deppe",
-    title: "Engineering Leader at AddEvent, Inc",
-    avatar: "https://eu.ui-avatars.com/api/?name=Peter+Deppe&size=250",
-    quote: "I worked closely with Solaiman for 18 months and was consistently impressed with his commitment, coding ability and communication skills. He quickly learnt the platform and led the way on a number of initiatives using a variety of technologies/languages. I could rely on him to move tasks forward and keep the team updated on progress. It was a pleasure working with Solaiman and he would be a valuable team member to any organization."
-  },
-  {
-    name: "Ahmed Alsalali",
-    title: "Engineering Manager & DevOps Specialist",
-    avatar: "https://eu.ui-avatars.com/api/?name=Ahmed+Alsalali&size=250",
-    quote: "Solaiman's technical expertise is exceptional, solving complex problems with innovative solutions. His seamless integration of new technologies improved our efficiency. His dedication to high-quality delivery and collaborative approach made him a key player in our success. Highly recommended."
-  }
+	{
+		name: 'Peter Deppe',
+		title: 'Engineering Leader at AddEvent, Inc',
+		quote:
+			'I worked closely with Solaiman for 18 months and was consistently impressed with his commitment, coding ability and communication skills. He quickly learnt the platform and led the way on a number of initiatives using a variety of technologies/languages. I could rely on him to move tasks forward and keep the team updated on progress. It was a pleasure working with Solaiman and he would be a valuable team member to any organization.',
+	},
+	{
+		name: 'Ahmed Alsalali',
+		title: 'Engineering Manager & DevOps Specialist',
+		quote:
+			"Solaiman's technical expertise is exceptional, solving complex problems with innovative solutions. His seamless integration of new technologies improved our efficiency. His dedication to high-quality delivery and collaborative approach made him a key player in our success. Highly recommended.",
+	},
 ];
 ---
 
-<section>
-    <div class="container">
-        <div class="ascii-divider">
-          ┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
-        </div>
+<section id="testimonials">
+	<div class="container">
+		<h2 class="section-label">References</h2>
 
-        <div style="text-align: center; max-width: 1000px; margin: 0 auto;">
-          <h2 style="margin-bottom: 0.5rem; font-weight: 400; font-size: 1.5rem;">Testimonials</h2>
-          <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.85rem;">What former colleagues or clients say</p>
-        </div>
-
-        <div class="testimonial-list">
-          {testimonials.map((testimonial) => (
-            <div class="testimonial-item">
-              <blockquote style="margin-bottom: 0.75rem; line-height: 1.6; font-style: italic; color: var(--text-primary); font-size: 0.8rem;">
-                "{testimonial.quote}"
-              </blockquote>
-              <div class="testimonial-author">
-                <div>
-                  <div style="color: var(--text-secondary); margin-bottom: 0.1rem; font-size: 0.7rem;">
-                    {testimonial.name}
-                  </div>
-                  <small style="color: var(--text-secondary); font-size: 0.65rem;">
-                    {testimonial.title}
-                  </small>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-    </div>
+		<div class="list">
+			{
+				testimonials.map((t) => (
+					<figure>
+						{/* Was 0.8rem italic — the best social proof on the site was
+						    also the hardest thing on it to read. */}
+						<blockquote>{t.quote}</blockquote>
+						<figcaption>
+							<span class="name">{t.name}</span>
+							<span class="role">{t.title}</span>
+						</figcaption>
+					</figure>
+				))
+			}
+		</div>
+	</div>
 </section>
 
 <style>
-  .testimonial-list {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 2rem;
-    max-width: 1000px;
-    margin: 0 auto;
-  }
+	.list {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2.5rem;
+	}
 
-  .testimonial-item {
-    padding-left: 1rem;
-  }
+	figure {
+		margin: 0;
+		padding-left: 1.25rem;
+		border-left: 2px solid var(--rule);
+	}
 
-  .testimonial-author {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-  }
+	blockquote {
+		font-size: var(--text-meta);
+		line-height: 1.65;
+		color: var(--ink);
+		margin-bottom: 1rem;
+	}
 
-  @media (max-width: 768px) {
-    .testimonial-list {
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
+	figcaption {
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+		font-size: 0.8125rem;
+	}
 
-    .testimonial-item {
-      padding-left: 1rem;
-    }
-  }
+	.name {
+		color: var(--ink);
+	}
+
+	.role {
+		color: var(--ink-muted);
+	}
+
+	@media (max-width: 768px) {
+		.list {
+			grid-template-columns: 1fr;
+			gap: 2rem;
+		}
+	}
 </style>

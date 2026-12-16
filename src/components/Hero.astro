@@ -1,25 +1,316 @@
 ---
 interface Props {
-	title: string;
-	tagline: string;
-	name: string;
+	/** e.g. "Available for contract work from March 2027". Omitted until true. */
+	availability?: string;
 }
 
-const { name, title, tagline } = Astro.props;
+const { availability } = Astro.props;
+
+// Five readings of the same career, switched on CSS :checked. No JavaScript
+// on this page.
+//
+// Panels are kept to a similar length (~50-60 words) so the reserved height
+// below is close to what each actually needs.
+const audiences = [
+	{
+		id: 'product',
+		chip: 'Product/Business Owner',
+		body: `I start from the problem your customers actually have, not the ticket as written. Procurement spread across a group of companies, fulfilment stopping at a manual handover, a 300-branch network nobody could see at once — each existed because somebody's work was painful. The measure was always whether that pain went away.`,
+	},
+	{
+		id: 'recruiter',
+		chip: 'Recruiter/HR',
+		body: `Fifteen years across Indonesian government contracts, a Malaysian conglomerate, and remote teams in Germany, the Netherlands, the UK and the US. Each had its own idea of how a decision gets made — some by committee and document, some by a message at eleven at night. I read which one I'm in before trying to change anything.`,
+	},
+	{
+		id: 'tech-lead',
+		chip: 'Tech Lead',
+		body: `I try to leave a team able to do without me what it could only do with me. That means writing things down for whoever maintains it next — not only other engineers, but QA, ops, and the person who picks it up in two years. Being the only one who understands something is a bug in how I worked.`,
+	},
+	{
+		id: 'teammate',
+		chip: 'Future Teammates',
+		body: `I work from Makassar, and on most teams I've been the only person in my timezone. So I write the context down, I don't block on an answer I can wait for, and I hand work over in a state you can pick up while I'm asleep. Small city in Indonesia, to platforms serving millions in Europe and the US.`,
+	},
+	{
+		id: 'curious',
+		chip: 'Just Curious',
+		body: `I'm an ordinary person who happens to work in software. I have a family, a faith, and a reasonably clear sense of what I will and won't help build. I'd like the work to be useful to people beyond the company paying for it. That's most of it, really.`,
+	},
+];
+
+const DEFAULT_AUDIENCE = 'product';
 ---
 
-<header>
-    <div class="container">
-        <div style="text-align: center; max-width: 700px; margin: 6rem auto 4rem auto;">
-            <div class="ascii-divider">
-                · · · · ·
-            </div>
+<header id="top" class="hero">
+	<div class="container inner">
+		<div class="top">
+			<h1>Software Engineer</h1>
+			<p class="tagline">
+				Build and maintain software that solves real problems.
+			</p>
 
-            <h1 style="font-size: 2rem; line-height: 1.3; font-weight: 400;">{name ?? 'Solaiman Mansyur'}</h1>
+			<p class="live">
+				<span class="pulse" aria-hidden="true"></span><span class="live-label"
+					>Currently</span
+				> learning and researching <strong>Verification Engineering</strong> and <strong
+					>Forward-Deployed Engineering</strong
+				>
+			</p>
+		</div>
 
-            <p style="color: var(--muted-color); font-size: 1.5rem;">{title ?? 'Software Developer Contractor'}</p>
+		<div class="audience">
+			<div class="panels">
+				{
+					audiences.map((a) => (
+						<p class="panel" data-for={a.id}>
+							{a.body}
+						</p>
+					))
+				}
+			</div>
 
-            <p style="color: var(--muted-color); font-size: 0.75rem; font-family: 'Space Mono', monospace;">{tagline ?? 'Solving Problems, Crafting Code, Building Futures'}</p>
-        </div>
-    </div>
+			<fieldset>
+				<legend>If you are…</legend>
+				<div class="chips-row">
+					{
+						audiences.map((a) => (
+							<span class="pill">
+								<input
+									type="radio"
+									name="audience"
+									id={`aud-${a.id}`}
+									value={a.id}
+									checked={a.id === DEFAULT_AUDIENCE}
+								/>
+								<label for={`aud-${a.id}`}>{a.chip}</label>
+							</span>
+						))
+					}
+				</div>
+			</fieldset>
+
+			{
+				availability && (
+					<p class="availability">
+						<span class="dot" aria-hidden="true" />
+						{availability}
+					</p>
+				)
+			}
+		</div>
+	</div>
 </header>
+
+<style>
+	/* One screenful, so the next section starts below the fold. svh rather
+	   than vh: a mobile toolbar collapsing shouldn't change the layout. */
+	.hero {
+		min-height: calc(100svh - var(--nav-h));
+		display: flex;
+	}
+
+	.inner {
+		display: flex;
+		flex-direction: column;
+		justify-content: center; /* slack splits evenly, no hole in the middle */
+		width: 100%;
+		padding-block: clamp(1.75rem, 5vh, 3.25rem) clamp(1.5rem, 4vh, 2.5rem);
+	}
+
+	.audience {
+		margin-top: clamp(1.25rem, 3vh, 2rem);
+	}
+
+	h1 {
+		font-size: clamp(1.9rem, 4.2vw, 2.9rem);
+		font-weight: 500;
+		margin-bottom: 0.35rem;
+	}
+
+	.tagline {
+		font-size: var(--text-statement);
+		line-height: 1.4;
+		color: var(--ink-muted);
+		max-width: 28ch;
+		margin-bottom: 1.5rem;
+	}
+
+	/* --- live indicator ---------------------------------------------- */
+
+	/* A sentence, not a flex row. Flex items wrap individually, which broke
+	   this onto one line per phrase. */
+	.live {
+		margin: 0;
+		font-size: var(--text-meta);
+		line-height: 1.7;
+		color: var(--ink-muted);
+		max-width: var(--measure);
+	}
+
+	.live strong {
+		font-weight: 500;
+		color: var(--ink);
+		white-space: nowrap;
+	}
+
+	.live-label {
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		font-size: 0.7rem;
+		color: var(--accent);
+		margin-right: 0.15rem;
+	}
+
+	.pulse {
+		position: relative;
+		display: inline-block;
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--accent);
+		margin-right: 0.5rem;
+	}
+
+	.pulse::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		background: var(--accent);
+		animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+	}
+
+	@keyframes ping {
+		0% {
+			transform: scale(1);
+			opacity: 0.6;
+		}
+		75%,
+		100% {
+			transform: scale(2.8);
+			opacity: 0;
+		}
+	}
+
+	/* --- audience panels --------------------------------------------- */
+
+	.panels {
+		/* Reserved so the pills don't jump between panels; top-aligned so a
+		   short panel sits under the live line instead of sinking away. */
+		min-height: 13.5rem; /* measured: tallest panel is 13.44rem at 1440px */
+		max-width: var(--measure);
+		margin-bottom: 1.5rem;
+		display: flex;
+		align-items: flex-start;
+	}
+
+	.panel {
+		display: none;
+		margin: 0;
+		/* Same size and colour as the tagline — one statement voice. */
+		font-size: var(--text-statement);
+		color: var(--ink-muted);
+		font-variation-settings: 'MONO' 0;
+		line-height: 1.6;
+	}
+
+	fieldset {
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	legend {
+		padding: 0;
+		margin-bottom: 0.7rem;
+		font-size: var(--text-meta);
+		color: var(--ink-muted);
+	}
+
+	.chips-row {
+		display: flex;
+		flex-wrap: nowrap; /* one row; wraps only below 880px */
+		gap: 0.4rem;
+	}
+
+	.pill {
+		flex: none;
+	}
+
+	.audience:has(#aud-product:checked) .panel[data-for='product'],
+	.audience:has(#aud-recruiter:checked) .panel[data-for='recruiter'],
+	.audience:has(#aud-tech-lead:checked) .panel[data-for='tech-lead'],
+	.audience:has(#aud-teammate:checked) .panel[data-for='teammate'],
+	.audience:has(#aud-curious:checked) .panel[data-for='curious'] {
+		display: block;
+		animation: fade 0.3s ease both;
+	}
+
+	@keyframes fade {
+		from {
+			opacity: 0;
+			transform: translateY(4px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	/* Without :has(), show the default panel only — still a complete hero. */
+	@supports not selector(:has(*)) {
+		.panel[data-for='product'] {
+			display: block;
+		}
+	}
+
+	.availability {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 1.25rem 0 0;
+		font-size: var(--text-meta);
+		color: var(--ink-muted);
+	}
+
+	.dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--accent);
+		flex: none;
+	}
+
+	/* Short viewports: stop forcing a full screen. */
+	@media (max-height: 640px) {
+		.hero {
+			min-height: 0;
+		}
+	}
+
+	@media (max-width: 880px) {
+		.chips-row {
+			flex-wrap: wrap;
+		}
+		.panels {
+			min-height: 10.5rem; /* font drops with the clamp, so panels shrink */
+		}
+	}
+
+	@media (max-width: 560px) {
+		.panels {
+			min-height: 15.5rem; /* narrow box, more wrapping: 15.12rem at 390px */
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.pulse::after {
+			animation: none;
+		}
+		.panel {
+			animation: none !important;
+		}
+	}
+</style>
+

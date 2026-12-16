@@ -1,0 +1,105 @@
+---
+import { getProjects, getHighlighted } from '../lib/projects';
+
+const { all } = await getProjects();
+
+// One piece of work on the home page: whichever project sets
+// `highlight: true` in src/content/projects/. Everything else is on /works.
+const project = getHighlighted(all);
+
+const FACES = [
+	{ key: 'activities', label: 'What I worked on' },
+	{ key: 'concepts', label: 'What it meant learning' },
+	{ key: 'clientValue', label: 'Value to the client' },
+	{ key: 'userValue', label: 'Value to their users' },
+] as const;
+
+const faces = project ? FACES.filter((f) => project.data[f.key]) : [];
+---
+
+<section id="work">
+	<div class="container">
+		<h2 class="section-label">Selected work</h2>
+
+		{
+			project && (
+				<article class="item">
+					<h3>{project.data.title}</h3>
+					{project.data.outcome && <p class="outcome">{project.data.outcome}</p>}
+
+					{faces.length > 0 && (
+						<dl class="faces">
+							{faces.map((f) => (
+								<div class="face">
+									<dt>{f.label}</dt>
+									<dd>{project.data[f.key]}</dd>
+								</div>
+							))}
+						</dl>
+					)}
+				</article>
+			)
+		}
+
+		<p class="more">
+			<a class="btn" href="/works">Check my projects journey</a>
+		</p>
+	</div>
+</section>
+
+<style>
+	.item {
+		max-width: 52rem;
+		padding-bottom: 2.5rem;
+		margin-bottom: 2.5rem;
+		border-bottom: 1px solid var(--rule);
+	}
+
+	h3 {
+		font-size: var(--text-title);
+		margin-bottom: 0.5rem;
+	}
+
+	.outcome {
+		max-width: var(--measure);
+		margin-bottom: 1.75rem;
+	}
+
+	.faces {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem 2.5rem;
+		margin: 0;
+	}
+
+	.face {
+		border-top: 1px solid var(--rule);
+		padding-top: 0.75rem;
+	}
+
+	dt {
+		font-size: var(--text-label);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--ink-muted);
+		margin-bottom: 0.4rem;
+	}
+
+	dd {
+		margin: 0;
+		font-size: var(--text-meta);
+		line-height: 1.6;
+		font-variation-settings: 'MONO' 0;
+	}
+
+	.more {
+		margin: 0;
+	}
+
+	@media (max-width: 768px) {
+		.faces {
+			grid-template-columns: 1fr;
+			gap: 1.25rem;
+		}
+	}
+</style>
